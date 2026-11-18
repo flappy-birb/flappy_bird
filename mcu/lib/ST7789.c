@@ -129,6 +129,7 @@ void writeFlappyBird(int height){
     writePixelBlock(height-2, height-1, 118, 119, 0);
     writePixelBlock(height-6, height-1, 120, 121, 0);
 }
+
 void writeGround(){
     writePixelBlock(206, 239, 0, 319, ~(0xF64E));
     writePixelBlock(205, 205, 0, 319, 0xFFFF);
@@ -216,8 +217,10 @@ void writePipe(int height, int pos){
     writePixelBlock(height+26, height+26, pos+24, pos+24, ~(0x0C00));
 }
 
-void updateFrame(){
+void updateFrame(int oldHeight, int newHeight){
     // Implementation for updating the display frame
+    writePixelBlock(oldHeight-12, oldHeight+11, 94, 127, 0);
+    writeFlappyBird(newHeight);
 }
 
 void updateScore(int score){
@@ -258,6 +261,9 @@ void getPixelDigit(char digit, int center, int top) {
         writePixelBlock(top+28, top+31, center+1, center+6, 0xFFFF);
         writePixelBlock(top+2, top+7, center-3, center, 0);
         writePixelBlock(top+2, top+27, center+1, center+6, 0);
+        writePixelBlock(top, top+31, center-11, center-6, 0);
+        writePixelBlock(top+10, top+31, center-5, center-2, 0);
+        writePixelBlock(top+30, top+31, center-1, center, 0);
     } else if (digit == '2') {
         writePixelBlock(top, top+1, center-11, center+7, 0xFFFF);
         writePixelBlock(top+2, top+29, center-11, center-10, 0xFFFF);
@@ -284,6 +290,9 @@ void getPixelDigit(char digit, int center, int top) {
         writePixelBlock(top+2, top+17, center-9, center-2, 0);
         writePixelBlock(top+2, top+27, center-1, center+6, 0);
         writePixelBlock(top+2, top+9, center-3, center-2, 0xFFFF);
+        writePixelBlock(top+20, top+31, center-11, center-10, 0);
+        writePixelBlock(top+22, top+31, center-9, center-6, 0);
+        writePixelBlock(top+30, top+31, center-5, center-2, 0);
     } else if (digit == '5') {
         writePixelBlock(top, top+1, center-11, center+7, 0xFFFF);
         writePixelBlock(top+2, top+29, center-11, center-10, 0xFFFF);
@@ -309,6 +318,9 @@ void getPixelDigit(char digit, int center, int top) {
         writePixelBlock(top+2, top+9, center-9, center+6, 0);
         writePixelBlock(top+10, top+27, center-1, center+6, 0);
         writePixelBlock(top+6, top+29, center-3, center-2, 0xFFFF);
+        writePixelBlock(top+12, top+31, center-11, center-10, 0);
+        writePixelBlock(top+14, top+31, center-9, center-4, 0);
+        writePixelBlock(top+30, top+31, center-3, center-2, 0);
     } else if (digit == '8') {
         writePixelBlock(top, top+1, center-11, center+7, 0xFFFF);
         writePixelBlock(top+2, top+29, center-11, center-10, 0xFFFF);

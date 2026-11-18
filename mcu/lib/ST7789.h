@@ -30,7 +30,7 @@ void writePixelBlock(int Xs, int Xe, int Ys, int Ye, int color);
 void writeFlappyBird(int height);
 void writePipe(int height, int pos);
 void writeGround();
-void updateFrame();
+void updateFrame(int oldHeight, int newHeight);
 void updateScore(int score);
 void getPixelDigit(char digit, int center, int top);
 
