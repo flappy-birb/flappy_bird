@@ -4,9 +4,6 @@
 // 11/14/2026
 // Header for ST7789 display functions
 
-// ST7789.h
-// Header for ST7789 display functions
-
 #ifndef ST7789_H
 #define ST7789_H
 
@@ -33,5 +30,6 @@ void writeGround();
 void updateFrame(int oldHeight, int newHeight);
 void updateScore(int score);
 void getPixelDigit(char digit, int center, int top);
+void updatePipe(int height, int pos);
 
 #endif

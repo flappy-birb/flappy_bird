@@ -217,6 +217,91 @@ void writePipe(int height, int pos){
     writePixelBlock(height+26, height+26, pos+24, pos+24, ~(0x0C00));
 }
 
+void updatePipe(int height, int pos) {
+    // Implementation for updating the pipe display
+    // top pipe
+    writePixelBlock(height-25, height-25, pos+1, pos+1, 0xFFFF);
+    writePixelBlock(height-25, height-25, pos+25, pos+25, 0);
+    writePixelBlock(height-35, height-26, pos, pos, 0xFFFF);
+    writePixelBlock(0, height-36, pos+1, pos+1, 0xFFFF);
+    writePixelBlock(height-26, height-26, pos+1, pos+1, ~(0x1640));
+    writePixelBlock(height-26, height-26, pos+2, pos+2, ~(0x9EC4));
+    writePixelBlock(height-26, height-26, pos+3, pos+3, ~(0xE7B6));
+    writePixelBlock(height-26, height-26, pos+15, pos+15, ~(0x9EC4));
+    writePixelBlock(height-26, height-26, pos+16, pos+16, ~(0xE7B6));
+    writePixelBlock(height-26, height-26, pos+17, pos+17, ~(0x9EC4));
+    writePixelBlock(height-26, height-26, pos+23, pos+23, ~(0x1640));
+    writePixelBlock(height-26, height-26, pos+24, pos+24, ~(0x0C00));
+
+    writePixelBlock(height-34, height-27, pos+1, pos+1, ~(0x9EC4));
+    writePixelBlock(height-34, height-27, pos+2, pos+2, ~(0xE7B6));
+    writePixelBlock(height-34, height-27, pos+3, pos+3, ~(0x9EC4));
+    writePixelBlock(height-34, height-27, pos+5, pos+5, ~(0x1640));
+    writePixelBlock(height-34, height-27, pos+6, pos+6, ~(0x9EC4));
+    writePixelBlock(height-34, height-27, pos+7, pos+7, ~(0x1640));
+    writePixelBlock(height-34, height-27, pos+21, pos+21, ~(0x0C00));
+    writePixelBlock(height-34, height-27, pos+22, pos+22, ~(0x1640));
+    writePixelBlock(height-34, height-27, pos+23, pos+23, ~(0x0C00));
+    writePixelBlock(height-34, height-27, pos+25, pos+25, 0xFFFF);
+
+    writePixelBlock(0, height-37, pos+2, pos+2, ~(0x9EC4));
+    writePixelBlock(0, height-37, pos+3, pos+3, ~(0xE7B6));
+    writePixelBlock(0, height-37, pos+4, pos+4, ~(0x9EC4));
+    writePixelBlock(0, height-37, pos+7, pos+7, ~(0x1640));
+    writePixelBlock(0, height-37, pos+8, pos+8, ~(0x9EC4));
+    writePixelBlock(0, height-37, pos+9, pos+9, ~(0x1640));
+    writePixelBlock(0, height-37, pos+20, pos+20, ~(0x0C00));
+    writePixelBlock(0, height-37, pos+21, pos+21, ~(0x1640));
+    writePixelBlock(0, height-37, pos+22, pos+22, ~(0x0C00));
+
+    writePixelBlock(height-35, height-26, pos+25, pos+25, 0xFFFF);
+    writePixelBlock(height-35, height-26, pos+26, pos+26, 0);
+    writePixelBlock(0, height-36, pos+1, pos+1, 0xFFFF);
+    writePixelBlock(0, height-37, pos+24, pos+24, 0xFFFF);
+    writePixelBlock(0, height-36, pos+25, pos+25, 0);
+
+    // bottom pipe
+    writePixelBlock(height+25, height+25, pos+1, pos+1, 0xFFFF);
+    writePixelBlock(height+25, height+25, pos+25, pos+25, 0);
+    writePixelBlock(height+26, height+35, pos, pos, 0xFFFF);
+    writePixelBlock(height+36, 198, pos+1, pos+1, 0xFFFF);
+    writePixelBlock(height+26, height+26, pos+1, pos+1, ~(0x1640));
+    writePixelBlock(height+26, height+26, pos+2, pos+2, ~(0x9EC4));
+    writePixelBlock(height+26, height+26, pos+3, pos+3, ~(0xE7B6));
+    writePixelBlock(height+26, height+26, pos+15, pos+15, ~(0x9EC4));
+    writePixelBlock(height+26, height+26, pos+16, pos+16, ~(0xE7B6));
+    writePixelBlock(height+26, height+26, pos+17, pos+17, ~(0x9EC4));
+    writePixelBlock(height+26, height+26, pos+23, pos+23, ~(0x1640));
+    writePixelBlock(height+26, height+26, pos+24, pos+24, ~(0x0C00));
+
+    writePixelBlock(height+27, height+34, pos+1, pos+1, ~(0x9EC4));
+    writePixelBlock(height+27, height+34, pos+2, pos+2, ~(0xE7B6));
+    writePixelBlock(height+27, height+34, pos+3, pos+3, ~(0x9EC4));
+    writePixelBlock(height+27, height+34, pos+5, pos+5, ~(0x1640));
+    writePixelBlock(height+27, height+34, pos+6, pos+6, ~(0x9EC4));
+    writePixelBlock(height+27, height+34, pos+7, pos+7, ~(0x1640));
+    writePixelBlock(height+27, height+34, pos+21, pos+21, ~(0x0C00));
+    writePixelBlock(height+27, height+34, pos+22, pos+22, ~(0x1640));
+    writePixelBlock(height+27, height+34, pos+23, pos+23, ~(0x0C00));
+    writePixelBlock(height+27, height+34, pos+25, pos+25, 0xFFFF);
+
+    writePixelBlock(height+37, 198, pos+2, pos+2, ~(0x9EC4));
+    writePixelBlock(height+37, 198, pos+3, pos+3, ~(0xE7B6));
+    writePixelBlock(height+37, 198, pos+4, pos+4, ~(0x9EC4));
+    writePixelBlock(height+37, 198, pos+7, pos+7, ~(0x1640));
+    writePixelBlock(height+37, 198, pos+8, pos+8, ~(0x9EC4));
+    writePixelBlock(height+37, 198, pos+9, pos+9, ~(0x1640));
+    writePixelBlock(height+37, 198, pos+20, pos+20, ~(0x0C00));
+    writePixelBlock(height+37, 198, pos+21, pos+21, ~(0x1640));
+    writePixelBlock(height+37, 198, pos+22, pos+22, ~(0x0C00));
+
+    writePixelBlock(height+26, height+35, pos+25, pos+25, 0xFFFF);
+    writePixelBlock(height+26, height+35, pos+26, pos+26, 0);
+    writePixelBlock(height+36, 198, pos+1, pos+1, 0xFFFF);
+    writePixelBlock(height+37, 198, pos+24, pos+24, 0xFFFF);
+    writePixelBlock(height+36, 198, pos+25, pos+25, 0);
+}
+
 void updateFrame(int oldHeight, int newHeight){
     // Implementation for updating the display frame
     writePixelBlock(oldHeight-12, oldHeight+11, 94, 127, 0);

@@ -4,20 +4,11 @@ Email: huahuang@hmc.edu
 Date: 11/14/2026
 */
 
-
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "main.h"
 #include "ST7789.h"
-
-/////////////////////////////////////////////////////////////////
-// Provided Constants and Functions
-/////////////////////////////////////////////////////////////////
-
-/////////////////////////////////////////////////////////////////
-// Solution Functions
-/////////////////////////////////////////////////////////////////
 
 int main(void) {
   configureFlash();
@@ -39,16 +30,25 @@ int main(void) {
   writeFlappyBird(100);
   int oldHeight = 100;
   int newHeight = 150;
-  writePipe(80, 170);
-  int score = 20;
+  int score = 0;
+  int pipePos = 320;
+  int pipeHeight = 80;
+  writePipe(pipeHeight, pipePos);
+
   while(1) {
     // Main loop
     delay_millis(TIM15, 500);
     updateFrame(oldHeight, newHeight);
     updateScore(score);
+    updatePipe(pipeHeight, pipePos);
     int temp = oldHeight;
     oldHeight = newHeight;
     newHeight = temp; 
     score++;
+    pipePos--;
+    if(pipePos < -25) {
+      pipePos = 320;
+      pipeHeight = 38 + (rand() % 161);
+    }
   }
 }
