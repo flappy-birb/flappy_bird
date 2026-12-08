@@ -30,6 +30,6 @@ void writeGround();
 void updateFrame(int oldHeight, int newHeight);
 void updateScore(int score);
 void getPixelDigit(char digit, int center, int top);
-void updatePipe(int height, int pos);
+void updatePipe(int height, int pos, int digits);
 
 #endif

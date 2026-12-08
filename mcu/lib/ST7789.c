@@ -217,13 +217,22 @@ void writePipe(int height, int pos){
     writePixelBlock(height+26, height+26, pos+24, pos+24, ~(0x0C00));
 }
 
-void updatePipe(int height, int pos) {
+void updatePipe(int height, int pos, int digits) {
+    // The score owns rows 0..31, so pipe columns under the score digits start
+    // at row 32 instead of 0. Score digits are 22 px wide, centered on column 160.
+    int scoreLeft  = 160 - 11*digits - pos;      // first score column, relative to the pipe
+    int scoreRight = 160 + 11*digits - 1 - pos;  // last score column, relative to the pipe
+    int startRow[26];
+    for (int k = 0; k < 26; k++) {
+        startRow[k] = (k >= scoreLeft && k <= scoreRight) ? 32 : 0;
+    }
+
     // Implementation for updating the pipe display
     // top pipe
     writePixelBlock(height-25, height-25, pos+1, pos+1, 0xFFFF);
     writePixelBlock(height-25, height-25, pos+25, pos+25, 0);
     writePixelBlock(height-35, height-26, pos, pos, 0xFFFF);
-    writePixelBlock(0, height-36, pos+1, pos+1, 0xFFFF);
+    writePixelBlock(startRow[1], height-36, pos+1, pos+1, 0xFFFF);
     writePixelBlock(height-26, height-26, pos+1, pos+1, ~(0x1640));
     writePixelBlock(height-26, height-26, pos+2, pos+2, ~(0x9EC4));
     writePixelBlock(height-26, height-26, pos+3, pos+3, ~(0xE7B6));
@@ -244,21 +253,21 @@ void updatePipe(int height, int pos) {
     writePixelBlock(height-34, height-27, pos+23, pos+23, ~(0x0C00));
     writePixelBlock(height-34, height-27, pos+25, pos+25, 0xFFFF);
 
-    writePixelBlock(0, height-37, pos+2, pos+2, ~(0x9EC4));
-    writePixelBlock(0, height-37, pos+3, pos+3, ~(0xE7B6));
-    writePixelBlock(0, height-37, pos+4, pos+4, ~(0x9EC4));
-    writePixelBlock(0, height-37, pos+7, pos+7, ~(0x1640));
-    writePixelBlock(0, height-37, pos+8, pos+8, ~(0x9EC4));
-    writePixelBlock(0, height-37, pos+9, pos+9, ~(0x1640));
-    writePixelBlock(0, height-37, pos+20, pos+20, ~(0x0C00));
-    writePixelBlock(0, height-37, pos+21, pos+21, ~(0x1640));
-    writePixelBlock(0, height-37, pos+22, pos+22, ~(0x0C00));
+    writePixelBlock(startRow[2], height-37, pos+2, pos+2, ~(0x9EC4));
+    writePixelBlock(startRow[3], height-37, pos+3, pos+3, ~(0xE7B6));
+    writePixelBlock(startRow[4], height-37, pos+4, pos+4, ~(0x9EC4));
+    writePixelBlock(startRow[7], height-37, pos+7, pos+7, ~(0x1640));
+    writePixelBlock(startRow[8], height-37, pos+8, pos+8, ~(0x9EC4));
+    writePixelBlock(startRow[9], height-37, pos+9, pos+9, ~(0x1640));
+    writePixelBlock(startRow[20], height-37, pos+20, pos+20, ~(0x0C00));
+    writePixelBlock(startRow[21], height-37, pos+21, pos+21, ~(0x1640));
+    writePixelBlock(startRow[22], height-37, pos+22, pos+22, ~(0x0C00));
 
     writePixelBlock(height-35, height-26, pos+25, pos+25, 0xFFFF);
     writePixelBlock(height-35, height-26, pos+26, pos+26, 0);
-    writePixelBlock(0, height-36, pos+1, pos+1, 0xFFFF);
-    writePixelBlock(0, height-37, pos+24, pos+24, 0xFFFF);
-    writePixelBlock(0, height-36, pos+25, pos+25, 0);
+    writePixelBlock(startRow[1], height-36, pos+1, pos+1, 0xFFFF);
+    writePixelBlock(startRow[24], height-37, pos+24, pos+24, 0xFFFF);
+    writePixelBlock(startRow[25], height-36, pos+25, pos+25, 0);
 
     // bottom pipe
     writePixelBlock(height+25, height+25, pos+1, pos+1, 0xFFFF);
