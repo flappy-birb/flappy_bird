@@ -39,6 +39,21 @@ static int pitchMode(void) {
   return mode;
 }
 
+static int pitchMedian(void) {
+  int sorted[PITCH_HISTORY];
+  memcpy(sorted, pitchHistory, sizeof(sorted));
+  for (int i = 0; i < PITCH_HISTORY - 1; i++) {
+    for (int j = 0; j < PITCH_HISTORY - i - 1; j++) {
+      if (sorted[j] > sorted[j + 1]) {
+        int temp = sorted[j];
+        sorted[j] = sorted[j + 1];
+        sorted[j + 1] = temp;
+      }
+    }
+  }
+  return sorted[PITCH_HISTORY / 2];
+}
+
 static int birdHitsPipe(int birdH, int pipeH, int pipePos) {
   if (pipePos > BIRD_COL_R || pipePos + PIPE_W - 1 < BIRD_COL_L) return 0;
   return (birdH - BIRD_UP   <= pipeH - PIPE_GAP - 1) ||   // top pipe
@@ -184,7 +199,7 @@ void USART1_IRQHandler(void) {
       if (packet[PACKET_LENGTH - 1] == PACKET_TRAILER) {
         pitchHistory[historyIndex] = (packet[FREQ_HIGH_BYTE] << 8) | packet[FREQ_LOW_BYTE];
         historyIndex = (historyIndex + 1) % PITCH_HISTORY;
-        pitchHz = pitchMode();
+        pitchHz = pitchMedian();
       }
       byteCount = 0;
     }
