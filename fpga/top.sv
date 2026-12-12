@@ -1,4 +1,7 @@
 `timescale 1ns/1ps
+
+// FPGA top-level module: generates the 12 MHz internal clock and power-on reset,
+// and connects external I2S mics, mode/tone switches, and UART/LED outputs to pitch_core.
 module top(
   input  logic       i2s_sd,        // Shared I2S DOUT from Voice Mic (SEL=GND) & Noise Mic (SEL=3V3)
   input  logic       mode_sw,       // NEW: 0 = I2S audio, 1 = tone_sel generator
@@ -36,6 +39,7 @@ module top(
   logic [15:0]     freq;
   logic            settling;
 
+  // Main pitch-detection and noise-cancellation pipeline
   pitch_core #(
     .LOGN(LOGN),
     .USE_SPRAM(USE_SPRAM),
