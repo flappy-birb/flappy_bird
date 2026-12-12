@@ -1,4 +1,6 @@
 `timescale 1ns/1ps
+// Arithmetic datapath for the NLMS filter: shares one DSP multiplier across FIR filtering
+// and weight updates, and computes leaky weight updates, error saturation, and step scaling.
 module nlms_math #(
   parameter MU_SHIFT = 5
 ) (
@@ -17,6 +19,7 @@ module nlms_math #(
   output logic signed [15:0]  next_step_err,
   output logic signed [15:0]  w_sat
 );
+  // Select operands: FIR tap product (wk * xk) or weight update step (step_err * xk)
   logic signed [15:0] mul_a, mul_b;
   always_comb begin
     if (!mul_sel_upd) begin
@@ -38,11 +41,13 @@ module nlms_math #(
 
   assign abs_xk = xk[15] ? (~xk + 1'b1) : xk;
 
+  // Subtract estimated noise (y_est) from voice sample and clamp to 16 bits
   wire signed [24:0] y_est    = acc >>> 15;
   wire signed [24:0] err_full = {{9{d_hold[15]}}, d_hold} - y_est;
   assign err_sat = (err_full >  25'sd32767) ? 16'sd32767 :
                    (err_full < -25'sd32768) ? -16'sd32768 : err_full[15:0];
 
+  // Approximate power normalization (1 / ||x||_1) using priority-encoded bit shifts
   logic [3:0] norm_sh;
   always_comb begin
     if      (pwr_acc[20]) norm_sh = 4'd11;
