@@ -1,4 +1,7 @@
 `timescale 1ns/1ps
+/ Adaptive Normalized Least Mean Squares (NLMS) noise canceller.
+// Uses a TAPS-tap adaptive FIR filter on reference noise_in to estimate and subtract
+// correlated ambient noise from primary voice_in (clean_out = e[n] = d[n] - y[n]).
 module nlms_canceller #(
   parameter TAPS     = 32,
   parameter TAP_BITS = 5,
@@ -41,9 +44,11 @@ module nlms_canceller #(
   logic [15:0]         abs_xk;
   logic signed [15:0]  err_sat, next_step_err, w_sat;
 
+  // Circular buffer pointers for the noise delay line
   wire [TAP_BITS-1:0] next_wr_ptr = wr_ptr + 1'b1;
   wire [TAP_BITS-1:0] tap_x_addr  = wr_ptr - k;
 
+  // RAM read/write control for noise samples (x) and filter weights (w)
   always_comb begin
     x_we    = 1'b0;
     x_addr  = tap_x_addr;
@@ -76,6 +81,7 @@ module nlms_canceller #(
     .w_we(w_we), .w_addr(w_addr), .w_wdata(w_wdata), .wk(wk)
   );
 
+  // Shared multiplier and normalization math
   nlms_math #(.MU_SHIFT(MU_SHIFT)) u_math (
     .clk(clk),
     .mul_sel_upd(st == UPD_MUL),
@@ -100,6 +106,7 @@ module nlms_canceller #(
       wr_ptr <= 0;
     end else begin
       case (st)
+        // Store new sample pair and reset accumulators
         IDLE: begin
           if (in_valid) begin
             wr_ptr  <= next_wr_ptr;
@@ -110,6 +117,7 @@ module nlms_canceller #(
             st      <= FIR_RD;
           end
         end
+        // Run FIR filter to estimate noise and sum signal power
         FIR_RD:  st <= FIR_MUL;
         FIR_MUL: begin
           pwr_acc <= pwr_acc + {16'd0, abs_xk};
@@ -123,6 +131,7 @@ module nlms_canceller #(
             st <= FIR_RD;
           end
         end
+        // Subtract estimated noise from voice and find normalized step size
         FIR_DONE: begin
           err_q <= err_sat;
           st    <= ERR_CALC;
@@ -132,6 +141,7 @@ module nlms_canceller #(
           k        <= 0;
           st       <= UPD_RD;
         end
+        // Update filter weights for the next sample
         UPD_RD:  st <= UPD_MUL;
         UPD_MUL: st <= UPD_WR;
         UPD_WR: begin
