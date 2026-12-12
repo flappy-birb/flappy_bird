@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+// Dual-channel N-point radix-2 decimation-in-time (DIT) FFT controller.
 module dual_fft_engine #(
   parameter LOGN      = 10,
   parameter USE_SPRAM = 1,
@@ -17,7 +18,7 @@ module dual_fft_engine #(
   output logic               frame_done
 );
   localparam N = 1 << LOGN;
-
+  // FSM states: sample capture/windowing -> 9-cycle radix-2 butterfly -> magnitude readout
   typedef enum logic [4:0] {
     CAP_IDLE, CAP_WIN_V, CAP_WIN_N, CAP_WR_N,
     B0, B1, B2, B3, B4, B5, B6, B7, B8,
@@ -65,6 +66,7 @@ module dual_fft_engine #(
     .ti(ti), .sel_sin(st == B1), .tw_cos(tw_cos), .tw_sin(tw_sin)
   );
 
+  // Time-multiplex the single DSP multiplier across windowing and complex butterfly products
   logic [2:0] mul_mode;
   always_comb begin
     case (st)
@@ -114,6 +116,7 @@ module dual_fft_engine #(
     if (rst) begin
       st <= CAP_IDLE; cnt <= 0; ch <= 1'b0;
     end else case (st)
+      // Capture N sample pairs, apply Hann window, and store in bit-reversed order
       CAP_IDLE: begin
         if (pair_valid) begin
           v_hold <= voice_sample;
@@ -131,6 +134,7 @@ module dual_fft_engine #(
           st  <= CAP_IDLE;
         end
       end
+      // Execute 9-cycle radix-2 butterfly across all stages for voice (ch=0) then noise (ch=1)
       B0: st <= B1;
       B1: begin
             ar <= rre; ai <= rim;
@@ -163,6 +167,7 @@ module dual_fft_engine #(
               j <= j + 1'b1; st <= B0;
             end
           end
+      // Read voice and noise magnitudes per target bin and emit paired outputs
       PV0: st <= PV1;
       PV1: begin
              v_mag_hold <= mag;
