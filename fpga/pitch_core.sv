@@ -1,5 +1,6 @@
 `timescale 1ns/1ps
-
+// Top-level DSP pipeline: captures stereo audio (or test tones), cancels noise via NLMS,
+// runs dual-channel FFT + spectral subtraction, detects dominant pitch, and streams UART packets.
 module pitch_core #(
   parameter LOGN           = 10,
   parameter USE_SPRAM      = 1,
@@ -29,6 +30,7 @@ module pitch_core #(
   output logic            sound_o,
   output logic            settling_o
 );
+  // Effective sample rate after I2S (12 MHz / 256) and CIC decimation
   localparam FS_HZ = (12000000 / 256) >> DECIM_LOG;
 
   // Synchronize mode_sw
@@ -41,6 +43,7 @@ module pitch_core #(
   logic               i2s_pair_valid;
   logic signed [15:0] i2s_voice_pcm, i2s_noise_pcm;
 
+  // Capture and decimate stereo I2S microphones
   audio_frontend #(
     .DECIM_LOG(DECIM_LOG), .GAIN_SHIFT(GAIN_SHIFT)
   ) u_frontend (
@@ -54,6 +57,7 @@ module pitch_core #(
   logic               gen_valid;
   logic signed [15:0] gen_voice_pcm, gen_noise_pcm;
 
+  // Internal sine test-tone generator clocked at the decimated sample rate
   tone_gen_core #(.SINE_BITS(10)) u_tone_gen (
     .clk(clk),
     .rst(rst),
@@ -72,6 +76,7 @@ module pitch_core #(
   logic               nlms_valid;
   logic signed [15:0] nlms_clean_voice;
 
+  //Adaptive NLMS filter to suppress correlated background noise from voice
   nlms_canceller #(
     .TAPS(NLMS_TAPS), .TAP_BITS($clog2(NLMS_TAPS)), .MU_SHIFT(NLMS_MU_SHIFT)
   ) u_nlms (
@@ -88,6 +93,7 @@ module pitch_core #(
   logic [16:0]     v_bin_mag, n_bin_mag;
   logic            fft_frame_done;
 
+  // Compute N-point FFT magnitudes for cleaned voice and reference noise
   dual_fft_engine #(
     .LOGN(LOGN), .USE_SPRAM(USE_SPRAM), .TW_LOGN(TW_LOGN),
     .MIN_BIN(MIN_BIN), .MAX_BIN(MAX_BIN)
@@ -107,6 +113,7 @@ module pitch_core #(
   logic [LOGN-1:0] pk_bin;
   logic [16:0]     pk_mag;
 
+  // Subtract residual noise floor per bin and find the spectral peak
   spectral_subtractor #(
     .LOGN(LOGN), .NOISE_ALPHA_Q8(NOISE_ALPHA_Q8), .NOISE_BETA_Q8(NOISE_BETA_Q8)
   ) u_sub (
@@ -120,6 +127,7 @@ module pitch_core #(
   logic        send_rep, rep_sound;
   logic [15:0] rep_freq_hz;
 
+  // Convert peak bin to Hz and gate output against noise/settling thresholds
   pitch_decision #(
     .LOGN(LOGN), .FS_HZ(FS_HZ), .SOUND_THRESH(SOUND_THRESH)
   ) u_decision (
@@ -130,6 +138,7 @@ module pitch_core #(
     .rep_send(send_rep), .rep_sound(rep_sound), .rep_freq_hz(rep_freq_hz)
   );
 
+  // Transmit framed 8-byte pitch telemetry packet to the MCU
   uart_pitch_reporter #(.LOGN(LOGN), .UART_DIV(UART_DIV)) u_reporter (
     .clk(clk), .rst(rst),
     .send(send_rep), .sound(rep_sound),
