@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-
+// Time-multiplexed FFT arithmetic datapath sharing a single DSP multiplier
 module fft_datapath (
   input  logic               clk,
   input  logic [2:0]         mul_mode,
@@ -19,6 +19,7 @@ module fft_datapath (
   logic signed [16:0] mul_a, mul_b;
   wire signed [16:0]  hann_s = {1'b0, hann_q};
 
+  // Select multiplier operands across windowing (modes 0-1) and butterfly products (modes 2-5)
   always_comb begin
     case (mul_mode)
       3'd0:    begin mul_a = {v_hold[15], v_hold}; mul_b = hann_s; end
@@ -46,14 +47,15 @@ module fft_datapath (
     if (acc_i_ld)       acc_i <= mul_p;
     else if (acc_i_add) acc_i <= acc_i + mul_p;
   end
-
+  // Scale Q1.15 twiddle product and divide butterfly outputs by 2 per stage to prevent overflow
   wire signed [17:0] tr        = acc_r >>> 15;
   wire signed [17:0] tim       = acc_i >>> 15;
   wire signed [17:0] sa_r_full = ({{2{ar[15]}}, ar} + tr)  >>> 1;
   wire signed [17:0] sa_i_full = ({{2{ai[15]}}, ai} + tim) >>> 1;
   wire signed [17:0] sb_r_full = ({{2{ar[15]}}, ar} - tr)  >>> 1;
   wire signed [17:0] sb_i_full = ({{2{ai[15]}}, ai} - tim) >>> 1;
-
+  
+  // Fast magnitude approximation: |Z| ≈ max(|Re|, |Im|) + 0.5 * min(|Re|, |Im|)
   assign sa_r = sa_r_full[15:0];
   assign sa_i = sa_i_full[15:0];
   assign sb_r = sb_r_full[15:0];
