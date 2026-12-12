@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+// Complex sample buffer storing 2*N 16-bit (Re, Im) bins for both FFT channels
 module fft_complex_ram #(
   parameter LOGN      = 10,
   parameter USE_SPRAM = 1
@@ -19,6 +20,7 @@ module fft_complex_ram #(
   assign rim = rim_u;
 
   generate if (USE_SPRAM) begin : g_spram
+    // Mux read/write addresses onto the single-port iCE40 SPRAM primitives (POWEROFF is active-low)
     wire [13:0] sp_addr = 14'(we ? waddr : raddr);
     SB_SPRAM256KA ram_re (
       .ADDRESS(sp_addr), .DATAIN(wre), .MASKWREN(4'b1111), .WREN(we),
