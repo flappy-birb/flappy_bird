@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-
+// Direct Digital Synthesis (DDS) sine-wave test generator: outputs a clean tone
 module tone_gen_core #(
   parameter SINE_BITS = 10,
   parameter [15:0] STEP_INC = 16'd1400  // 125.17 Hz per binary step
@@ -13,6 +13,7 @@ module tone_gen_core #(
   output logic signed [15:0] gen_noise_pcm
 );
 
+  // 2-FF synchronizer for external switch inputs
   logic [2:0] sel_s1 = 3'd0, sel_s2 = 3'd0;
   always_ff @(posedge clk) begin
     sel_s1 <= tone_sel;
@@ -21,6 +22,7 @@ module tone_gen_core #(
 
   wire [15:0] phase_step = sel_s2 * STEP_INC;
 
+  // 16-bit phase accumulator and sine lookup table
   logic [15:0] phase = 16'd0;
   logic [1:0]  tick_sr = 2'd0;
   logic signed [15:0] sine_rom [0:(1<<SINE_BITS)-1];
