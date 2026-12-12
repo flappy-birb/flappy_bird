@@ -1,5 +1,6 @@
 `timescale 1ns/1ps
-
+// Converts the spectral peak bin into frequency (Hz), checks against the sound threshold,
+// drops the first post-reset frame while filters settle, and triggers UART reporting.
 module pitch_decision #(
   parameter LOGN         = 10,
   parameter FS_HZ        = 5859,
@@ -19,6 +20,7 @@ module pitch_decision #(
   output logic            rep_sound,
   output logic [15:0]     rep_freq_hz
 );
+  // Detect voice activity and convert FFT bin to Hz: f = bin * (Fs / N)
   wire        sound  = (pk_mag >= SOUND_THRESH);
   wire [31:0] pk32   = pk_bin;
   wire [31:0] f_full = (pk32 * FS_HZ) >> LOGN;
