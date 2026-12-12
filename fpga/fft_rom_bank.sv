@@ -1,4 +1,7 @@
 `timescale 1ns/1ps
+// Synchronous EBR lookup tables for Hann window coefficients and quarter-wave FFT twiddle factors.
+// Exploits quadrant symmetry over [0, pi] to reconstruct cos(theta) and -sin(theta) from a single
+// [0, pi/2] cosine table, saving block RAM.
 module fft_rom_bank #(
   parameter LOGN    = 10,
   parameter TW_LOGN = 12
@@ -6,8 +9,8 @@ module fft_rom_bank #(
   input  logic               clk,
   input  logic [LOGN-1:0]    hann_addr,
   output logic [15:0]        hann_q,
-  input  logic [LOGN-2:0]    ti,
-  input  logic               sel_sin,
+  input  logic [LOGN-2:0]    ti,        // Twiddle index in [0, N/2 - 1] corresponding to angle 2*pi*ti/N
+  input  logic               sel_sin,   // 0 = read cosine term, 1 = read sine term on next cycle
   output logic signed [15:0] tw_cos,
   output logic signed [15:0] tw_sin
 );
@@ -18,6 +21,7 @@ module fft_rom_bank #(
   logic [15:0] tw_rom [0:(1<<TW_LOGN)/4];
   initial $readmemh("twiddle.hex", tw_rom);
 
+  // Fold second quadrant (pi/2 < theta < pi) back into [0, pi/2] using trigonometric identities
   wire            tw_hi    = ti > QV;
   wire [LOGN-2:0] cos_addr = tw_hi ? (~ti + 1'b1) : ti;
   wire [LOGN-2:0] sin_addr = tw_hi ? (ti - QV)    : (QV - ti);
